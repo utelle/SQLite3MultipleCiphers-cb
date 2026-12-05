@@ -1391,11 +1391,15 @@ public static class CB
     static void add_linux_sqlite3_defines(Dictionary<string,string> defines)
     {
         defines["SQLITE_OS_UNIX"] = null;
+        // PATH_MAX is 4096 on all Linux targets (glibc and musl, all CPU architectures)
+        defines["SQLITE3MC_MAX_PATHNAME"] = "4096";
     }
 
     static void add_android_sqlite3_defines(Dictionary<string,string> defines)
     {
         defines["SQLITE_OS_UNIX"] = null;
+        // Bionic uses <linux/limits.h>: PATH_MAX is 4096
+        defines["SQLITE3MC_MAX_PATHNAME"] = "4096";
     }
 
     static void add_wasm_sqlite3_defines(Dictionary<string, string> defines)
