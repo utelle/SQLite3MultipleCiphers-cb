@@ -289786,6 +289786,37 @@ SQLITE_PRIVATE void sqlite3mcSecureZeroMemory(void* v, size_t n);
 /* Hardware accelerated implementation of chacha20-poly1305 */
 /* #include "chacha20/libchacha20.c" */
 /*** Begin of #include "chacha20/libchacha20.c" ***/
+/*
+** Name:        libchacha20.c
+** Purpose:     Amalgamation of chacha20 and poly1305 code from the libsodium library
+** Copyright:   (c) 2026 Ulrich Telle
+** SPDX-License-Identifier: MIT
+*/
+
+/* Namespacing to avoid conflicts with libsodium */
+
+#define crypto_stream_chacha20_xor_ic                         sqlite3mc_crypto_stream_chacha20_xor_ic
+#define crypto_stream_chacha20_ietf_xor_ic                    sqlite3mc_crypto_stream_chacha20_ietf_xor_ic
+#define crypto_stream_chacha20_ietf_ext_xor_ic                sqlite3mc_crypto_stream_chacha20_ietf_ext_xor_ic
+#define crypto_stream_chacha20_ietf_ext                       sqlite3mc_crypto_stream_chacha20_ietf_ext
+#define crypto_stream_chacha20_pick_best_implementation       sqlite3mc_crypto_stream_chacha20_pick_best_implementation
+#define crypto_stream_chacha20_ref_implementation             sqlite3mc_crypto_stream_chacha20_ref_implementation
+#define crypto_stream_chacha20_dolbeau_ssse3_implementation   sqlite3mc_crypto_stream_chacha20_dolbeau_ssse3_implementation
+#define crypto_stream_chacha20_dolbeau_avx2_implementation    sqlite3mc_crypto_stream_chacha20_dolbeau_avx2_implementation
+#define crypto_stream_chacha20_dolbeau_avx512_implementation  sqlite3mc_crypto_stream_chacha20_dolbeau_avx512_implementation
+#define crypto_stream_chacha20_dolbeau_neon_implementation    sqlite3mc_crypto_stream_chacha20_dolbeau_neon_implementation
+#define crypto_onetimeauth_poly1305_donna_implementation      sqlite3mc_crypto_onetimeauth_poly1305_donna_implementation
+#define crypto_onetimeauth_poly1305_sse2_implementation       sqlite3mc_crypto_onetimeauth_poly1305_sse2_implementation
+
+#ifndef SODIUM_API
+#if defined(__GNUC__) || defined(__clang__)
+/* Internal linkage; "unused" avoids warnings for tables/functions not referenced in every configuration */
+#define SODIUM_API static __attribute__((unused))
+#else
+#define SODIUM_API static
+#endif
+#endif
+
 #define SODIUM_STATIC
 
 static void
@@ -289914,7 +289945,7 @@ extern "C" {
 
 /* ChaCha20 with a 64-bit nonce and a 64-bit counter, as originally designed */
 
-SODIUM_EXPORT
+SODIUM_API
 int crypto_stream_chacha20_xor_ic(unsigned char *c, const unsigned char *m,
                                   unsigned long long mlen,
                                   const unsigned char *n, uint64_t ic,
@@ -289928,7 +289959,7 @@ int crypto_stream_chacha20_xor_ic(unsigned char *c, const unsigned char *m,
 #define crypto_stream_chacha20_ietf_MESSAGEBYTES_MAX \
     SODIUM_MIN(SODIUM_SIZE_MAX, 64ULL * (1ULL << 32))
 
-SODIUM_EXPORT
+SODIUM_API
 int crypto_stream_chacha20_ietf_xor_ic(unsigned char *c, const unsigned char *m,
                                        unsigned long long mlen,
                                        const unsigned char *n, uint32_t ic,
@@ -289957,9 +289988,7 @@ int crypto_stream_chacha20_ietf_xor_ic(unsigned char *c, const unsigned char *m,
 
 /* The ietf_ext variant allows the internal counter to overflow into the IV */
 
-int crypto_stream_chacha20_ietf_ext(unsigned char *c, unsigned long long clen,
-                                    const unsigned char *n, const unsigned char *k);
-
+SODIUM_API
 int crypto_stream_chacha20_ietf_ext_xor_ic(unsigned char *c, const unsigned char *m,
                                            unsigned long long mlen,
                                            const unsigned char *n, uint32_t ic,
@@ -290275,6 +290304,7 @@ typedef struct crypto_stream_chacha20_implementation {
                                   const unsigned char *k);
 } crypto_stream_chacha20_implementation;
 
+SODIUM_API
 int crypto_stream_chacha20_pick_best_implementation(void);
 
 #endif
@@ -290316,7 +290346,8 @@ int crypto_stream_chacha20_pick_best_implementation(void);
 /* #include "../crypto_stream_chacha20.h" */
 
 
-extern struct crypto_stream_chacha20_implementation
+SODIUM_API
+struct crypto_stream_chacha20_implementation
     crypto_stream_chacha20_ref_implementation;
 /*** End of #include "chacha20_ref.h" ***/
 
@@ -290562,6 +290593,7 @@ sodium_stream_ietf_ext_ref_xor_ic(unsigned char *c, const unsigned char *m,
     return 0;
 }
 
+SODIUM_API
 struct crypto_stream_chacha20_implementation
     crypto_stream_chacha20_ref_implementation = {
         .stream_xor_ic = sodium_stream_ref_xor_ic,
@@ -290657,7 +290689,8 @@ sodium__mm_cvtsi64_si128(int64_t q)
 /* #include "../crypto_stream_chacha20.h" */
 
 
-extern struct crypto_stream_chacha20_implementation
+SODIUM_API
+struct crypto_stream_chacha20_implementation
     crypto_stream_chacha20_dolbeau_ssse3_implementation;
 /*** End of # include "chacha20_dolbeau-ssse3.h" ***/
 
@@ -291133,6 +291166,7 @@ dolbeau_ssse3_stream_ietf_ext_ref_xor_ic(unsigned char *c, const unsigned char *
     return 0;
 }
 
+SODIUM_API
 struct crypto_stream_chacha20_implementation
     crypto_stream_chacha20_dolbeau_ssse3_implementation = {
         .stream_xor_ic          = dolbeau_ssse3_stream_ref_xor_ic,
@@ -291186,7 +291220,8 @@ struct crypto_stream_chacha20_implementation
 /* #include "../crypto_stream_chacha20.h" */
 
 
-extern struct crypto_stream_chacha20_implementation
+SODIUM_API
+struct crypto_stream_chacha20_implementation
     crypto_stream_chacha20_dolbeau_avx2_implementation;
 /*** End of # include "chacha20_dolbeau-avx2.h" ***/
 
@@ -291992,6 +292027,7 @@ dolbeau_avx2_stream_ietf_ext_ref_xor_ic(unsigned char *c, const unsigned char *m
     return 0;
 }
 
+SODIUM_API
 struct crypto_stream_chacha20_implementation
     crypto_stream_chacha20_dolbeau_avx2_implementation = {
         .stream_xor_ic          = dolbeau_avx2_stream_ref_xor_ic,
@@ -292048,7 +292084,8 @@ struct crypto_stream_chacha20_implementation
 /* #include "../crypto_stream_chacha20.h" */
 
 
-extern struct crypto_stream_chacha20_implementation
+SODIUM_API
+struct crypto_stream_chacha20_implementation
     crypto_stream_chacha20_dolbeau_avx512_implementation;
 /*** End of # include "chacha20_dolbeau-avx512.h" ***/
 
@@ -293077,6 +293114,7 @@ dolbeau_avx512_stream_ietf_ext_ref_xor_ic(unsigned char *c, const unsigned char 
     return 0;
 }
 
+SODIUM_API
 struct crypto_stream_chacha20_implementation
     crypto_stream_chacha20_dolbeau_avx512_implementation = {
         .stream_xor_ic          = dolbeau_avx512_stream_ref_xor_ic,
@@ -293120,7 +293158,8 @@ struct crypto_stream_chacha20_implementation
 /* #include "../crypto_stream_chacha20.h" */
 
 
-extern struct crypto_stream_chacha20_implementation
+SODIUM_API
+struct crypto_stream_chacha20_implementation
     crypto_stream_chacha20_dolbeau_neon_implementation;
 /*** End of # include "chacha20_dolbeau-neon.h" ***/
 
@@ -293668,6 +293707,7 @@ dolbeau_neon_stream_ietf_ext_neon_xor_ic(unsigned char *c, const unsigned char *
     return 0;
 }
 
+SODIUM_API
 struct crypto_stream_chacha20_implementation
     crypto_stream_chacha20_dolbeau_neon_implementation = {
         .stream_xor_ic          = dolbeau_neon_stream_neon_xor_ic,
@@ -293695,7 +293735,7 @@ struct crypto_stream_chacha20_implementation
 static const crypto_stream_chacha20_implementation* sodium_chacha20_implementation =
   &crypto_stream_chacha20_ref_implementation;
 
-int
+SODIUM_API int
 crypto_stream_chacha20_xor_ic(unsigned char *c, const unsigned char *m,
                               unsigned long long mlen,
                               const unsigned char *n, uint64_t ic,
@@ -293707,7 +293747,7 @@ crypto_stream_chacha20_xor_ic(unsigned char *c, const unsigned char *m,
     return sodium_chacha20_implementation->stream_xor_ic(c, m, mlen, n, ic, k);
 }
 
-int
+SODIUM_API int
 crypto_stream_chacha20_ietf_ext_xor_ic(unsigned char *c, const unsigned char *m,
                                        unsigned long long mlen,
                                        const unsigned char *n, uint32_t ic,
@@ -293719,7 +293759,7 @@ crypto_stream_chacha20_ietf_ext_xor_ic(unsigned char *c, const unsigned char *m,
     return sodium_chacha20_implementation->stream_ietf_ext_xor_ic(c, m, mlen, n, ic, k);
 }
 
-int
+SODIUM_API int
 crypto_stream_chacha20_ietf_xor_ic(unsigned char *c, const unsigned char *m,
                                    unsigned long long mlen,
                                    const unsigned char *n, uint32_t ic,
@@ -293784,7 +293824,7 @@ static int gChaCha20HwAccelMax = SQLITE3MC_CHACHA20_HWACCL_OFF;
 static int gChaCha20HwAccelAuto = SQLITE3MC_CHACHA20_HWACCL_OFF;
 #endif
 
-SODIUM_EXPORT int
+SODIUM_API int
 sqlite3mcChaCha20HwAccelerated()
 {
   int rc = 0;
@@ -293796,7 +293836,7 @@ sqlite3mcChaCha20HwAccelerated()
   return gChaCha20HwAccelSelected > 0;
 }
 
-SODIUM_EXPORT const char*
+SODIUM_API const char*
 sqlite3mcChaCha20HwConfig(const char* option)
 {
   int rc;
@@ -293856,7 +293896,7 @@ sqlite3mcChaCha20HwConfig(const char* option)
   return optionSelected;
 }
 
-SODIUM_EXPORT int
+SODIUM_API int
 crypto_stream_chacha20_pick_best_implementation(void)
 {
 #if defined(SQLITE3MC_TARGET_X86)
@@ -294024,7 +294064,8 @@ u128_shr(uint128_t v, int shift)
 /* #include "../onetimeauth_poly1305.h" */
 
 
-extern struct crypto_onetimeauth_poly1305_implementation
+SODIUM_API
+struct crypto_onetimeauth_poly1305_implementation
     crypto_onetimeauth_poly1305_donna_implementation;
 
 #endif /* poly1305_donna_H */
@@ -294595,6 +294636,7 @@ crypto_onetimeauth_poly1305_donna_final(
     return 0;
 }
 
+SODIUM_API
 struct crypto_onetimeauth_poly1305_implementation
     crypto_onetimeauth_poly1305_donna_implementation = {
         .onetimeauth = crypto_onetimeauth_poly1305_donna,
@@ -294629,7 +294671,8 @@ struct crypto_onetimeauth_poly1305_implementation
 /* #include "../onetimeauth_poly1305.h" */
 
 
-extern struct crypto_onetimeauth_poly1305_implementation
+SODIUM_API
+struct crypto_onetimeauth_poly1305_implementation
     crypto_onetimeauth_poly1305_sse2_implementation;
 
 #endif /* poly1305_sse2_H */
@@ -295585,6 +295628,7 @@ crypto_onetimeauth_poly1305_sse2(unsigned char *out, const unsigned char *m,
     return 0;
 }
 
+SODIUM_API
 struct crypto_onetimeauth_poly1305_implementation
     crypto_onetimeauth_poly1305_sse2_implementation = {
         .onetimeauth = crypto_onetimeauth_poly1305_sse2,
@@ -301451,8 +301495,9 @@ sqlite3mcVpaesEncryptBlocks(const void* state, int rounds, const unsigned char* 
 */
 
 /*
-** This header provides only what the unmodified BearSSL files aes_ct64.c,
-** aes_ct64_enc.c and aes_ct64_dec.c need. All functions are declared
+** This header provides only what the unmodified BearSSL files aes_ct.c,
+** aes_ct_enc.c, aes_ct_dec.c (32-bit words) and aes_ct64.c, aes_ct64_enc.c,
+** aes_ct64_dec.c (64-bit words) need. All functions are declared
 ** static: the BearSSL files define them without a storage-class specifier,
 ** so they inherit internal linkage from these declarations (C99 6.2.2)
 ** and do not clash with other code when linked.
@@ -301510,8 +301555,21 @@ br_range_enc32le(void* dst, const uint32_t* v, size_t num)
   }
 }
 
+/* Bitsliced constant-time AES on 32-bit words (see the BearSSL sources) */
+
+#ifdef AES_HAVE_CT32
+static void br_aes_ct_ortho(uint32_t* q);
+static void br_aes_ct_bitslice_Sbox(uint32_t* q);
+static void br_aes_ct_bitslice_invSbox(uint32_t* q);
+static void br_aes_ct_bitslice_encrypt(unsigned num_rounds, const uint32_t* skey, uint32_t* q);
+static void br_aes_ct_bitslice_decrypt(unsigned num_rounds, const uint32_t* skey, uint32_t* q);
+static unsigned br_aes_ct_keysched(uint32_t* comp_skey, const void* key, size_t key_len);
+static void br_aes_ct_skey_expand(uint32_t* skey, unsigned num_rounds, const uint32_t* comp_skey);
+#endif /* AES_HAVE_CT32 */
+
 /* Bitsliced constant-time AES on 64-bit words (see the BearSSL sources) */
 
+#ifdef AES_HAVE_CT64
 static void br_aes_ct64_ortho(uint64_t* q);
 static void br_aes_ct64_interleave_in(uint64_t* q0, uint64_t* q1, const uint32_t* w);
 static void br_aes_ct64_interleave_out(uint32_t* w, uint64_t q0, uint64_t q1);
@@ -301521,6 +301579,7 @@ static void br_aes_ct64_bitslice_encrypt(unsigned num_rounds, const uint64_t* sk
 static void br_aes_ct64_bitslice_decrypt(unsigned num_rounds, const uint64_t* skey, uint64_t* q);
 static unsigned br_aes_ct64_keysched(uint64_t* comp_skey, const void* key, size_t key_len);
 static void br_aes_ct64_skey_expand(uint64_t* skey, unsigned num_rounds, const uint64_t* comp_skey);
+#endif /* AES_HAVE_CT64 */
 
 #endif /* SQLITE3MC_BEARSSL_INNER_H_ */
 /*** End of #include "bearssl/inner.h" ***/
@@ -365846,11 +365905,24 @@ SQLITE_PRIVATE void sqlite3mcInitMemoryMethods()
 
 
 /*
+** The initialization functions of the built-in extensions are only used internally
+** (see sqlite3mc_builtin_extensions). SQLITE_API_EXT is used for these functions in
+** the sources of the extensions. It is defined as static here, so that they are not
+** exported: exported symbols would clash with identically named functions of
+** other code (for example the same extensions linked as separate code) in the
+** same application. If an extension source is compiled stand-alone as loadable
+** extension, SQLITE_API_EXT defaults to SQLITE_API.
+*/
+#ifndef SQLITE_API_EXT
+#define SQLITE_API_EXT static
+#endif
+
+/*
 ** Extension functions
 */
 #ifdef SQLITE_ENABLE_EXTFUNC
 /* Prototype for initialization function of EXTENSIONFUNCTIONS extension */
-SQLITE_API
+SQLITE_API_EXT
 int RegisterExtensionFunctions(sqlite3* db);
 /* #include "extensionfunctions.c" */
 /*** Begin of #include "extensionfunctions.c" ***/
@@ -367608,12 +367680,19 @@ static void lastRowsFunc(sqlite3_context *context, int argc, sqlite3_value **arg
   sqlite3_result_int64(context, sqlite3_changes(db));
 }
 
+#ifndef SQLITE_API
+#define SQLITE_API
+#endif
 /*
 ** This function registered all of the above C functions as SQL
 ** functions.  This should be the only routine in this file with
 ** external linkage.
 */
-SQLITE_API
+/* Built-in extensions (see sqlite3mc.c) define SQLITE_API_EXT as static */
+#ifndef SQLITE_API_EXT
+#define SQLITE_API_EXT SQLITE_API
+#endif
+SQLITE_API_EXT
 int RegisterExtensionFunctions(sqlite3 *db){
   static const struct FuncDef {
      char *zName;
@@ -367882,7 +367961,7 @@ void print_elem(void *e, i64 c, void* p){
 */
 #ifdef SQLITE_ENABLE_CSV
 /* Prototype for initialization function of CSV extension */
-SQLITE_API
+SQLITE_API_EXT
 int sqlite3_csv_init(sqlite3* db, char** pzErrMsg, const sqlite3_api_routines* pApi);
 /* #include "csv.c" */
 /*** Begin of #include "csv.c" ***/
@@ -368850,7 +368929,11 @@ static sqlite3_module CsvModuleFauxWrite = {
 ** CSV virtual table module is registered with the calling database
 ** connection.
 */
-SQLITE_API
+/* Built-in extensions (see sqlite3mc.c) define SQLITE_API_EXT as static */
+#ifndef SQLITE_API_EXT
+#define SQLITE_API_EXT SQLITE_API
+#endif
+SQLITE_API_EXT
 int sqlite3_csv_init(
   sqlite3 *db,
   char **pzErrMsg,
@@ -368879,7 +368962,7 @@ int sqlite3_csv_init(
 */
 #ifdef SQLITE_ENABLE_VSV
 /* Prototype for initialization function of VSV extension */
-SQLITE_API
+SQLITE_API_EXT
 int sqlite3_vsv_init(sqlite3* db, char** pzErrMsg, const sqlite3_api_routines* pApi);
 /* #include "vsv.c" */
 /*** Begin of #include "vsv.c" ***/
@@ -370892,7 +370975,11 @@ static sqlite3_module VsvModuleFauxWrite = {
 #ifndef SQLITE_API
 #define SQLITE_API
 #endif
-SQLITE_API
+/* Built-in extensions (see sqlite3mc.c) define SQLITE_API_EXT as static */
+#ifndef SQLITE_API_EXT
+#define SQLITE_API_EXT SQLITE_API
+#endif
+SQLITE_API_EXT
 int sqlite3_vsv_init(
                     sqlite3 *db,
                     char **pzErrMsg,
@@ -370927,7 +371014,7 @@ int sqlite3_vsv_init(
 */
 #ifdef SQLITE_ENABLE_SHA3
 /* Prototype for initialization function of SHA3 extension */
-SQLITE_API
+SQLITE_API_EXT
 int sqlite3_shathree_init(sqlite3* db, char** pzErrMsg, const sqlite3_api_routines* pApi);
 /* #include "shathree.c" */
 /*** Begin of #include "shathree.c" ***/
@@ -371759,7 +371846,11 @@ static void sha3AggFinal(sqlite3_context *context){
 #ifndef SQLITE_API
 #define SQLITE_API
 #endif
-SQLITE_API
+/* Built-in extensions (see sqlite3mc.c) define SQLITE_API_EXT as static */
+#ifndef SQLITE_API_EXT
+#define SQLITE_API_EXT SQLITE_API
+#endif
+SQLITE_API_EXT
 int sqlite3_shathree_init(
   sqlite3 *db,
   char **pzErrMsg,
@@ -371807,7 +371898,7 @@ int sqlite3_shathree_init(
 */
 #ifdef SQLITE_ENABLE_FILEIO
 /* Prototype for initialization function of FILEIO extension */
-SQLITE_API
+SQLITE_API_EXT
 int sqlite3_fileio_init(sqlite3* db, char** pzErrMsg, const sqlite3_api_routines* pApi);
 
 /* MinGW specifics */
@@ -373256,7 +373347,11 @@ static void realpathFunc(
 #ifndef SQLITE_API
 #define SQLITE_API
 #endif
-SQLITE_API
+/* Built-in extensions (see sqlite3mc.c) define SQLITE_API_EXT as static */
+#ifndef SQLITE_API_EXT
+#define SQLITE_API_EXT SQLITE_API
+#endif
+SQLITE_API_EXT
 int sqlite3_fileio_init(
   sqlite3 *db,
   char **pzErrMsg,
@@ -373296,7 +373391,7 @@ int sqlite3_fileio_init(
 */
 #ifdef SQLITE_ENABLE_SERIES
 /* Prototype for initialization function of SERIES extension */
-SQLITE_API
+SQLITE_API_EXT
 int sqlite3_series_init(sqlite3* db, char** pzErrMsg, const sqlite3_api_routines* pApi);
 /* #include "series.c" */
 /*** Begin of #include "series.c" ***/
@@ -374241,7 +374336,11 @@ static sqlite3_module seriesModule = {
 #ifndef SQLITE_API
 #define SQLITE_API
 #endif
-SQLITE_API
+/* Built-in extensions (see sqlite3mc.c) define SQLITE_API_EXT as static */
+#ifndef SQLITE_API_EXT
+#define SQLITE_API_EXT SQLITE_API
+#endif
+SQLITE_API_EXT
 int sqlite3_series_init(
   sqlite3 *db,
   char **pzErrMsg,
@@ -374268,7 +374367,7 @@ int sqlite3_series_init(
 */
 #ifdef SQLITE_ENABLE_UUID
 /* Prototype for initialization function of UUID extension */
-SQLITE_API
+SQLITE_API_EXT
 int sqlite3_uuid_init(sqlite3* db, char** pzErrMsg, const sqlite3_api_routines* pApi);
 /* #include "uuid.c" */
 /*** Begin of #include "uuid.c" ***/
@@ -374485,7 +374584,11 @@ static void sqlite3UuidBlobFunc(
 #ifndef SQLITE_API
 #define SQLITE_API
 #endif
-SQLITE_API
+/* Built-in extensions (see sqlite3mc.c) define SQLITE_API_EXT as static */
+#ifndef SQLITE_API_EXT
+#define SQLITE_API_EXT SQLITE_API
+#endif
+SQLITE_API_EXT
 int sqlite3_uuid_init(
   sqlite3 *db,
   char **pzErrMsg,
@@ -374517,7 +374620,7 @@ int sqlite3_uuid_init(
 */
 #ifdef SQLITE_ENABLE_REGEXP
 /* Prototype for initialization function of REGEXP extension */
-SQLITE_API
+SQLITE_API_EXT
 int sqlite3_regexp_init(sqlite3* db, char** pzErrMsg, const sqlite3_api_routines* pApi);
 /* #include "regexp.c" */
 /*** Begin of #include "regexp.c" ***/
@@ -375422,7 +375525,11 @@ static void re_bytecode_func(
 #ifndef SQLITE_API
 #define SQLITE_API
 #endif
-SQLITE_API
+/* Built-in extensions (see sqlite3mc.c) define SQLITE_API_EXT as static */
+#ifndef SQLITE_API_EXT
+#define SQLITE_API_EXT SQLITE_API
+#endif
+SQLITE_API_EXT
 int sqlite3_regexp_init(
   sqlite3 *db,
   char **pzErrMsg,
@@ -384553,7 +384660,7 @@ mz_bool mz_zip_end(mz_zip_archive *pZip)
 ** COMPRESS
 */
 #ifdef SQLITE_ENABLE_COMPRESS
-SQLITE_API
+SQLITE_API_EXT
 int sqlite3_compress_init(sqlite3 *db, char **pzErrMsg, const sqlite3_api_routines *pApi);
 /* #include "compress.c" */
 /*** Begin of #include "compress.c" ***/
@@ -384704,7 +384811,11 @@ static void uncompressFunc(
 #ifndef SQLITE_API
 #define SQLITE_API
 #endif
-SQLITE_API
+/* Built-in extensions (see sqlite3mc.c) define SQLITE_API_EXT as static */
+#ifndef SQLITE_API_EXT
+#define SQLITE_API_EXT SQLITE_API
+#endif
+SQLITE_API_EXT
 int sqlite3_compress_init(
   sqlite3 *db,
   char **pzErrMsg,
@@ -384731,7 +384842,7 @@ int sqlite3_compress_init(
 ** SQLAR
 */
 #ifdef SQLITE_ENABLE_SQLAR
-SQLITE_API
+SQLITE_API_EXT
 int sqlite3_sqlar_init(sqlite3 *db, char **pzErrMsg, const sqlite3_api_routines *pApi);
 /* #include "sqlar.c" */
 /*** Begin of #include "sqlar.c" ***/
@@ -384845,7 +384956,11 @@ static void sqlarUncompressFunc(
 #ifndef SQLITE_API
 #define SQLITE_API
 #endif
-SQLITE_API
+/* Built-in extensions (see sqlite3mc.c) define SQLITE_API_EXT as static */
+#ifndef SQLITE_API_EXT
+#define SQLITE_API_EXT SQLITE_API
+#endif
+SQLITE_API_EXT
 int sqlite3_sqlar_init(
   sqlite3 *db,
   char **pzErrMsg,
@@ -384872,7 +384987,7 @@ int sqlite3_sqlar_init(
 ** ZIPFILE
 */
 #ifdef SQLITE_ENABLE_ZIPFILE
-SQLITE_API
+SQLITE_API_EXT
 int sqlite3_zipfile_init(sqlite3 *db, char **pzErrMsg, const sqlite3_api_routines *pApi);
 /* #include "zipfile.c" */
 /*** Begin of #include "zipfile.c" ***/
@@ -387171,7 +387286,11 @@ static int zipfileRegister(sqlite3 *db){
 #ifndef SQLITE_API
 #define SQLITE_API
 #endif
-SQLITE_API
+/* Built-in extensions (see sqlite3mc.c) define SQLITE_API_EXT as static */
+#ifndef SQLITE_API_EXT
+#define SQLITE_API_EXT SQLITE_API
+#endif
+SQLITE_API_EXT
 int sqlite3_zipfile_init(
   sqlite3 *db,
   char **pzErrMsg,
@@ -387190,7 +387309,7 @@ int sqlite3_zipfile_init(
 */
 
 #ifdef SQLITE3MC_ENABLE_VLE
-SQLITE_API
+SQLITE_API_EXT
 int sqlite3_vle_init(sqlite3* db, char** pzErrMsg, const sqlite3_api_routines* pApi);
 /* #include "sqlite3mc_vle.c" */
 /*** Begin of #include "sqlite3mc_vle.c" ***/
@@ -387279,7 +387398,11 @@ static void vle_encrypt(sqlite3_context* ctx, int argc, sqlite3_value** argv);
 static void vle_decrypt(sqlite3_context* ctx, int argc, sqlite3_value** argv);
 static void vle_version(sqlite3_context* ctx, int argc, sqlite3_value** argv);
 
-SQLITE_API int sqlite3_vle_init(sqlite3* db, char** pzErrMsg, const sqlite3_api_routines* pApi);
+/* Built-in extensions (see sqlite3mc.c) define SQLITE_API_EXT as static */
+#ifndef SQLITE_API_EXT
+#define SQLITE_API_EXT SQLITE_API
+#endif
+SQLITE_API_EXT int sqlite3_vle_init(sqlite3* db, char** pzErrMsg, const sqlite3_api_routines* pApi);
 
 static uint32_t
 vle_readU32BE(const unsigned char* p)
@@ -388370,7 +388493,7 @@ vle_version(sqlite3_context* ctx, int argc, sqlite3_value** argv)
 ** ----------------- SQLite Extension Init -----------------
 */
 
-SQLITE_API
+SQLITE_API_EXT
 int sqlite3_vle_init(sqlite3* db, char** pzErrMsg, const sqlite3_api_routines* pApi)
 {
   SQLITE_EXTENSION_INIT2(pApi);
